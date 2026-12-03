@@ -1,0 +1,800 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#130c25">
+<title>صالحه وقتی مار میشه 🌈🐍</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, #42206a, transparent 55%),
+    linear-gradient(145deg, #090a20, #17102c, #091b2b);
+  color: white;
+  font-family: Tahoma, Arial, sans-serif;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+.container {
+  width: min(100% - 24px, 480px);
+  margin: auto;
+  padding: 18px 0 30px;
+}
+
+h1 {
+  font-size: clamp(23px, 6vw, 32px);
+  margin: 12px 0;
+  background: linear-gradient(90deg,
+    #ff5ec4, #ffdb55, #51f5d0, #9d7aff, #ff5ec4);
+  background-size: 300%;
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: rainbow 5s linear infinite;
+}
+
+@keyframes rainbow {
+  to { background-position: 300% center; }
+}
+
+.subtitle {
+  color: #d7c9f8;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.stat {
+  padding: 12px 5px;
+  border: 1px solid #ffffff25;
+  border-radius: 13px;
+  background: #ffffff0d;
+}
+
+.stat small {
+  display: block;
+  color: #c9b9e8;
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+
+.stat strong {
+  font-size: 19px;
+  color: #70ffe1;
+}
+
+.game-frame {
+  position: relative;
+  padding: 5px;
+  border-radius: 19px;
+  background: linear-gradient(120deg,
+    #ff55c8, #ffe45e, #43f4c7, #a56bff, #ff55c8);
+  background-size: 300%;
+  animation: rainbow 6s linear infinite;
+  box-shadow: 0 0 28px #ba57ff45;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #090b1c;
+  border-radius: 15px;
+  touch-action: none;
+}
+
+#message {
+  min-height: 28px;
+  margin: 15px 0;
+  color: #ffe28c;
+  font-size: 14px;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 17px;
+  background: linear-gradient(135deg, #ff63c8, #a879ff);
+  color: white;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px #bd55ff30;
+}
+
+button:active {
+  transform: scale(.94);
+}
+
+button.secondary {
+  background: #ffffff19;
+  border: 1px solid #ffffff30;
+}
+
+.controls {
+  margin: 17px auto;
+  width: 190px;
+  direction: ltr;
+}
+
+.controls button {
+  width: 55px;
+  height: 48px;
+  padding: 5px;
+  font-size: 22px;
+  margin: 3px;
+}
+
+.panel {
+  background: #ffffff0d;
+  border: 1px solid #ffffff20;
+  border-radius: 15px;
+  padding: 14px;
+  margin-top: 15px;
+  text-align: center;
+}
+
+.panel h3 {
+  color: #ff9de1;
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.panel p {
+  color: #d8cde9;
+  font-size: 12px;
+  line-height: 2;
+  margin: 4px;
+}
+
+#overlay {
+  position: absolute;
+  inset: 5px;
+  border-radius: 15px;
+  background: #09051bea;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  z-index: 2;
+}
+
+#overlay h2 {
+  color: #ff6acb;
+  font-size: 27px;
+  margin: 0;
+  text-shadow: 0 0 15px #ff42bb;
+}
+
+#overlay .emoji {
+  font-size: 45px;
+}
+
+#overlay p {
+  margin: 0;
+  color: white;
+}
+
+#overlay button {
+  margin-top: 8px;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 11px;
+  color: #d8cde9;
+  margin-top: 12px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🌈 صالحه وقتی مار میشه 🐍</h1>
+<p class="subtitle">آماده‌ای وارد دنیای رنگین‌کمانی بشی؟ ✨</p>
+
+<div class="stats">
+  <div class="stat">
+    <small>امتیاز</small>
+    <strong id="score">0</strong>
+  </div>
+  <div class="stat">
+    <small>مرحله</small>
+    <strong id="level">1 / 10</strong>
+  </div>
+  <div class="stat">
+    <small>رکورد</small>
+    <strong id="record">0</strong>
+  </div>
+</div>
+
+<div class="game-frame">
+  <canvas id="game" width="360" height="360"></canvas>
+
+  <div id="overlay">
+    <div class="emoji" id="overEmoji">💗🐍💗</div>
+    <h2 id="overTitle">باختی صالحه جون!</h2>
+    <p id="overScore">امتیاز: 0</p>
+    <p id="overRecord"></p>
+    <button onclick="startGame()">دوباره بازی کن 🔄</button>
+  </div>
+</div>
+
+<div class="legend">
+  <span>🍎 غذا: ۱۰ امتیاز</span>
+  <span>🍓 ویژه: ۳۰ امتیاز</span>
+  <span>💎 الماس: ۵۰ امتیاز</span>
+</div>
+
+<p id="message">برای شروع، دکمه شروع بازی را بزن 💜</p>
+
+<div class="buttons">
+  <button onclick="startGame()">شروع بازی ▶</button>
+  <button class="secondary" onclick="togglePause()">توقف / ادامه ⏸</button>
+  <button class="secondary" onclick="toggleSound()" id="soundBtn">صدا: روشن 🔊</button>
+</div>
+
+<div class="controls">
+  <div>
+    <button onclick="changeDirection('UP')">⬆️</button>
+  </div>
+  <div>
+    <button onclick="changeDirection('LEFT')">⬅️</button>
+    <button onclick="changeDirection('DOWN')">⬇️</button>
+    <button onclick="changeDirection('RIGHT')">➡️</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>🏆 راهنمای بازی</h3>
+  <p>
+    🍎 سیب قرمز = ۱۰ امتیاز<br>
+    🍓 توت‌فرنگی = ۳۰ امتیاز<br>
+    💎 الماس = ۵۰ امتیاز<br>
+    🌈 هر ۱۰۰ امتیاز = یک مرحله بالاتر<br>
+    🚧 مراقب موانع باش!
+  </p>
+</div>
+
+<div class="panel">
+  <h3>🌟 مراحل بازی</h3>
+  <p id="levelInfo">مرحله ۱: شروع ماجراجویی</p>
+  <p>با افزایش امتیاز، سرعت بازی بیشتر می‌شود.</p>
+</div>
+
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const SIZE = 20;
+const CELLS = 18;
+
+const levelNames = [
+  "شروع ماجراجویی 🌱",
+  "مار کوچولو 🐍",
+  "جنگل رنگی 🌳",
+  "سرزمین توت‌فرنگی 🍓",
+  "دنیای الماس 💎",
+  "مرحله هیجان‌انگیز ⚡",
+  "مار حرفه‌ای 🔥",
+  "قهرمان رنگین‌کمان 🌈",
+  "چالش بزرگ 👑",
+  "سلطان مارها 🏆"
+];
+
+let snake = [];
+let food = null;
+let obstacles = [];
+let particles = [];
+
+let direction = "RIGHT";
+let nextDirection = "RIGHT";
+
+let score = 0;
+let level = 1;
+let record = Number(localStorage.getItem("saleheRecord")) || 0;
+
+let timer = null;
+let running = false;
+let paused = false;
+let soundOn = true;
+
+let audioContext = null;
+let lastBonus = 0;
+
+document.getElementById("record").textContent = record;
+
+function initAudio() {
+  if (!audioContext) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (Audio) audioContext = new Audio();
+  }
+
+  if (audioContext && audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+}
+
+function playSound(freq = 440, duration = 0.1) {
+  if (!soundOn) return;
+
+  initAudio();
+  if (!audioContext) return;
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = "sine";
+  oscillator.frequency.value = freq;
+
+  gain.gain.setValueAtTime(0.08, audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    audioContext.currentTime + duration
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + duration);
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+
+  document.getElementById("soundBtn").textContent =
+    soundOn ? "صدا: روشن 🔊" : "صدا: خاموش 🔇";
+
+  if (soundOn) playSound(650);
+}
+
+function randomCell() {
+  return Math.floor(Math.random() * CELLS);
+}
+
+function occupied(x, y) {
+  return snake.some(p => p.x === x && p.y === y) ||
+    obstacles.some(p => p.x === x && p.y === y);
+}
+
+function randomEmptyCell() {
+  for (let i = 0; i < 500; i++) {
+    const p = {x: randomCell(), y: randomCell()};
+    if (!occupied(p.x, p.y)) return p;
+  }
+  return {x: 1, y: 1};
+}
+
+function resetGame() {
+  snake = [
+    {x: 8, y: 9},
+    {x: 7, y: 9},
+    {x: 6, y: 9}
+  ];
+
+  direction = "RIGHT";
+  nextDirection = "RIGHT";
+  score = 0;
+  level = 1;
+  lastBonus = 0;
+  obstacles = [];
+  particles = [];
+
+  createFood();
+  updateStats();
+  draw();
+}
+
+function createFood() {
+  const types = [
+    {type: "apple", emoji: "🍎", points: 10, weight: 65},
+    {type: "berry", emoji: "🍓", points: 30, weight: 25},
+    {type: "diamond", emoji: "💎", points: 50, weight: 10}
+  ];
+
+  const roll = Math.random() * 100;
+  let total = 0;
+
+  let selected = types[0];
+
+  for (const item of types) {
+    total += item.weight;
+    if (roll < total) {
+      selected = item;
+      break;
+    }
+  }
+
+  food = {
+    ...randomEmptyCell(),
+    ...selected
+  };
+}
+
+function updateStats() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("level").textContent = level + " / 10";
+  document.getElementById("record").textContent = record;
+  document.getElementById("levelInfo").textContent =
+    "مرحله " + level + ": " + levelNames[level - 1];
+}
+
+function changeDirection(newDirection) {
+  const opposite = {
+    UP: "DOWN",
+    DOWN: "UP",
+    LEFT: "RIGHT",
+    RIGHT: "LEFT"
+  };
+
+  if (newDirection !== opposite[direction]) {
+    nextDirection = newDirection;
+  }
+}
+
+document.addEventListener("keydown", e => {
+  const keys = {
+    ArrowUp: "UP",
+    ArrowDown: "DOWN",
+    ArrowLeft: "LEFT",
+    ArrowRight: "RIGHT",
+    w: "UP",
+    s: "DOWN",
+    a: "LEFT",
+    d: "RIGHT"
+  };
+
+  if (keys[e.key]) {
+    e.preventDefault();
+    changeDirection(keys[e.key]);
+  }
+
+  if (e.code === "Space") {
+    e.preventDefault();
+    togglePause();
+  }
+});
+
+let touchX = 0;
+let touchY = 0;
+
+canvas.addEventListener("touchstart", e => {
+  touchX = e.changedTouches[0].clientX;
+  touchY = e.changedTouches[0].clientY;
+}, {passive: true});
+
+canvas.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+
+  if (Math.abs(dx) > Math.abs(dy)) {
+    changeDirection(dx > 0 ? "RIGHT" : "LEFT");
+  } else {
+    changeDirection(dy > 0 ? "DOWN" : "UP");
+  }
+}, {passive: true});
+
+function addObstacles() {
+  const count = Math.min(2 + level, 10);
+
+  for (let i = 0; i < count; i++) {
+    const p = randomEmptyCell();
+
+    // Keep a little space around the starting snake
+    if (p.x > 4 && p.x < 12 && p.y > 5 && p.y < 13) continue;
+
+    obstacles.push(p);
+  }
+}
+
+function createParticles(x, y, color) {
+  for (let i = 0; i < 12; i++) {
+    particles.push({
+      x: x * SIZE + 10,
+      y: y * SIZE + 10,
+      vx: (Math.random() - .5) * 4,
+      vy: (Math.random() - .5) * 4,
+      life: 25,
+      color
+    });
+  }
+}
+
+function drawParticles() {
+  particles.forEach(p => {
+    ctx.globalAlpha = p.life / 25;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+  });
+
+  ctx.globalAlpha = 1;
+  particles = particles.filter(p => p.life > 0);
+}
+
+function draw() {
+  ctx.fillStyle = "#090b1c";
+  ctx.fillRect(0, 0, 360, 360);
+
+  // Grid
+  ctx.strokeStyle = "#ffffff0c";
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i <= 360; i += SIZE) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, 360);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(360, i);
+    ctx.stroke();
+  }
+
+  // Obstacles
+  obstacles.forEach(p => {
+    ctx.fillStyle = "#a34aff";
+    ctx.shadowColor = "#b45cff";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.roundRect(
+      p.x * SIZE + 2,
+      p.y * SIZE + 2,
+      SIZE - 4,
+      SIZE - 4,
+      5
+    );
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+
+  // Food
+  if (food) {
+    ctx.font = "17px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      food.emoji,
+      food.x * SIZE + 10,
+      food.y * SIZE + 10
+    );
+  }
+
+  // Snake
+  snake.forEach((p, i) => {
+    const hue = (i * 13 + score * 2) % 360;
+
+    ctx.fillStyle = i === 0
+      ? "#ffffff"
+      : `hsl(${hue}, 100%, 62%)`;
+
+    ctx.shadowColor = i === 0
+      ? "#ffffff"
+      : `hsl(${hue}, 100%, 60%)`;
+
+    ctx.shadowBlur = i === 0 ? 14 : 8;
+
+    ctx.beginPath();
+    ctx.roundRect(
+      p.x * SIZE + 1,
+      p.y * SIZE + 1,
+      SIZE - 2,
+      SIZE - 2,
+      7
+    );
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+    if (i === 0) {
+      ctx.fillStyle = "#251033";
+      ctx.beginPath();
+      ctx.arc(p.x * SIZE + 7, p.y * SIZE + 7, 2, 0, Math.PI * 2);
+      ctx.arc(p.x * SIZE + 14, p.y * SIZE + 7, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  drawParticles();
+}
+
+function changeLevel() {
+  const newLevel = Math.min(10, Math.floor(score / 100) + 1);
+
+  if (newLevel > level) {
+    level = newLevel;
+
+    addObstacles();
+    playSound(750, 0.25);
+
+    document.getElementById("message").textContent =
+      "🎉 آفرین صالحه! وارد مرحله " + level + " شدی!";
+
+    updateStats();
+  }
+}
+
+function update() {
+  direction = nextDirection;
+
+  const head = {...snake[0]};
+
+  if (direction === "UP") head.y--;
+  if (direction === "DOWN") head.y++;
+  if (direction === "LEFT") head.x--;
+  if (direction === "RIGHT") head.x++;
+
+  // Wall collision
+  if (
+    head.x < 0 || head.x >= CELLS ||
+    head.y < 0 || head.y >= CELLS
+  ) {
+    gameOver();
+    return;
+  }
+
+  const eating = head.x === food.x && head.y === food.y;
+
+  const body = eating ? snake : snake.slice(0, -1);
+
+  // Snake collision
+  if (body.some(p => p.x === head.x && p.y === head.y)) {
+    gameOver();
+    return;
+  }
+
+  // Obstacle collision
+  if (obstacles.some(p => p.x === head.x && p.y === head.y)) {
+    gameOver();
+    return;
+  }
+
+  snake.unshift(head);
+
+  if (eating) {
+    score += food.points;
+
+    createParticles(food.x, food.y, "#ff78d0");
+
+    playSound(food.points === 50 ? 950 : 620);
+
+    document.getElementById("message").textContent =
+      food.emoji + " عالی بود صالحه! +" + food.points;
+
+    createFood();
+    changeLevel();
+  } else {
+    snake.pop();
+  }
+
+  if (score > record) {
+    record = score;
+    localStorage.setItem("saleheRecord", record);
+  }
+
+  updateStats();
+  draw();
+}
+
+function gameSpeed() {
+  return Math.max(65, 145 - (level - 1) * 8);
+}
+
+function startGame() {
+  clearInterval(timer);
+  timer = null;
+
+  resetGame();
+
+  document.getElementById("overlay").style.display = "none";
+
+  running = true;
+  paused = false;
+
+  initAudio();
+
+  document.getElementById("message").textContent =
+    "موفق باشی صالحه جون! 🌈";
+
+  timer = setInterval(update, gameSpeed());
+}
+
+function togglePause() {
+  if (!running && !paused) return;
+
+  if (!paused) {
+    clearInterval(timer);
+    timer = null;
+    paused = true;
+
+    document.getElementById("message").textContent =
+      "بازی متوقف شد ⏸";
+  } else {
+    paused = false;
+
+    document.getElementById("message").textContent =
+      "ادامه بده صالحه! 🌈";
+
+    timer = setInterval(update, gameSpeed());
+  }
+}
+
+function gameOver() {
+  clearInterval(timer);
+  timer = null;
+
+  running = false;
+  paused = false;
+
+  playSound(180, 0.5);
+
+  if (score > record) {
+    record = score;
+    localStorage.setItem("saleheRecord", record);
+  }
+
+  updateStats();
+
+  document.getElementById("overEmoji").textContent = "💗🐍💗";
+  document.getElementById("overTitle").textContent =
+    "باختی صالحه جون!";
+
+  document.getElementById("overScore").textContent =
+    "امتیاز تو: " + score;
+
+  document.getElementById("overRecord").textContent =
+    "رکورد بازی: " + record;
+
+  document.getElementById("overlay").style.display = "flex";
+
+  document.getElementById("message").textContent =
+    "بازی تموم شد! دوباره امتحان کن 💗";
+
+  draw();
+}
+
+resetGame();
+</script>
+
+</body>
+</html>
